@@ -1,0 +1,199 @@
+
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <title>PySide6 ฉบับมือใหม่ (Full)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Sarabun', system-ui, -apple-system, Segoe UI, Arial, sans-serif; line-height: 1.7; font-size: 16px; color: #222; margin: 40px auto; max-width: 900px; }
+    h1,h2 { font-weight: 700; line-height: 1.3; }
+    h2 { margin-top: 28px; font-size: 28px; }
+    pre { background: #0b10211a; padding: 14px 16px; border-radius: 10px; overflow: auto; font-size: 14px; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    .lead { font-size: 18px; }
+    hr { border: none; height: 1px; background: #e6e6e6; margin: 24px 0; }
+  </style>
+</head>
+<body>
+  <h1>PySide6 ฉบับมือใหม่ (Full Edition)</h1>
+  <p class="lead">โน้ตสรุป + โค้ดตัวอย่างครบทุกหัวข้อ พร้อมลิงก์และคำอธิบายละเอียด</p>
+  <hr/>
+<h2>PySide6 ฉบับมือใหม่: ตั้งแต่ศูนย์จนสร้างแอปได้ (อัปเดต 2025)</h2><p>คอร์สโน้ตฉบับเต็ม ครอบคลุมพื้นฐานทั้งหมดของ PySide6 และหัวข้อระดับโปร: Model/View, Graphics View, QTableView เชิงลึก, QML/Qt Quick และการแพ็กแอป .exe/.app พร้อมทรัพยากร</p><h2>1) ติดตั้งสภาพแวดล้อม</h2><pre><code>$ mkdir pyside-hello && cd pyside-hello
+$ python -m venv .venv
+$ .venv\Scripts\activate    # Windows
+$ source .venv/bin/activate   # macOS/Linux
+$ pip install --upgrade pip
+$ pip install PySide6</code></pre><h2>2) Hello World (12 บรรทัด)</h2><pre><code># hello.py
+import sys
+from PySide6.QtWidgets import QApplication, QLabel
+
+app = QApplication(sys.argv)
+label = QLabel("สวัสดี PySide6!")
+label.resize(320, 100)
+label.show()
+sys.exit(app.exec())</code></pre><h2>3) โครงโปรเจกต์ที่แนะนำ</h2><pre><code>pyside-hello/
+  ├─ .venv/
+  ├─ app/
+  │   ├─ __init__.py
+  │   ├─ main.py
+  │   ├─ views/
+  │   ├─ assets/
+  │   └─ qss/
+  └─ requirements.txt</code></pre><h2>4) วิดเจ็ต & เลย์เอาต์</h2><pre><code># app/main.py
+import sys
+from PySide6.QtWidgets import QApplication, QWidget, QPushButton, QLabel, QVBoxLayout
+
+def build_ui():
+    root = QWidget()
+    root.setWindowTitle("ตัวอย่างเลย์เอาต์")
+    label = QLabel("กดปุ่มด้านล่าง")
+    btn = QPushButton("คลิกฉัน")
+    layout = QVBoxLayout(root)
+    layout.addWidget(label)
+    layout.addWidget(btn)
+    return root
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    w = build_ui()
+    w.resize(400, 200)
+    w.show()
+    sys.exit(app.exec())</code></pre><h2>5) Signals/Slots</h2><pre><code>btn.clicked.connect(lambda: label.setText("กดแล้ว!"))</code></pre><h2>6) แต่งสไตล์ด้วย QSS</h2><pre><code>root.setStyleSheet("""
+QLabel { font-size: 16px; }
+QPushButton { padding: 6px 12px; border-radius: 6px; }
+QPushButton:hover { background: #eee; }
+""")</code></pre><h2>7) Qt Designer (ไม่บังคับ)</h2><p>สร้าง .ui ด้วย Designer แล้วแปลงเป็น .py ด้วย pyside6-uic</p><h2>8) ทรัพยากร (qrc → resources_rc.py)</h2><pre><code># resources.qrc
+<RCC>
+  <qresource prefix="/">
+    <file>assets/icon.png</file>
+  </qresource>
+</RCC>
+
+$ pyside6-rcc resources.qrc -o resources_rc.py</code></pre><h2>9) QThread: งานหนักไม่ให้ค้างจอ</h2><pre><code>from PySide6.QtCore import QThread, Signal, QObject
+
+class Worker(QObject):
+    finished = Signal(str)
+    def run(self):
+        # ทำงานหนัก
+        self.finished.emit("เสร็จแล้ว")
+
+th = QThread()
+worker = Worker()
+worker.moveToThread(th)
+th.started.connect(worker.run)
+worker.finished.connect(lambda m: print(m))
+worker.finished.connect(th.quit)
+th.start()</code></pre><h2>10) QMainWindow + StatusBar</h2><pre><code>import sys
+from PySide6.QtWidgets import QApplication, QMainWindow, QPushButton, QStatusBar
+
+class Main(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("PySide6 Starter")
+        btn = QPushButton("Say hi")
+        btn.clicked.connect(self.say_hi)
+        self.setCentralWidget(btn)
+        self.setStatusBar(QStatusBar())
+        self.statusBar().showMessage("พร้อมใช้งาน")
+    def say_hi(self):
+        self.statusBar().showMessage("สวัสดีจากปุ่ม!")
+
+app = QApplication(sys.argv)
+w = Main()
+w.resize(480, 300)
+w.show()
+sys.exit(app.exec())</code></pre><h2>11) Model/View: List/Table (พื้นฐาน)</h2><pre><code>from PySide6.QtCore import QStringListModel
+from PySide6.QtWidgets import QApplication, QListView
+import sys
+app = QApplication(sys.argv)
+model = QStringListModel(["Eggs", "Milk", "Bread"])
+view = QListView(); view.setModel(model); view.show()
+sys.exit(app.exec())</code></pre><h2>12) QStandardItemModel (ตารางเร็ว ๆ)</h2><pre><code>from PySide6.QtGui import QStandardItemModel, QStandardItem
+from PySide6.QtWidgets import QApplication, QTableView
+import sys
+app = QApplication(sys.argv)
+model = QStandardItemModel(0, 3)
+model.setHorizontalHeaderLabels(["สินค้า","จำนวน","ราคา"])
+model.appendRow([QStandardItem("นม"), QStandardItem("2"), QStandardItem("45.00")])
+view = QTableView(); view.setModel(model); view.resize(480,300); view.show()
+sys.exit(app.exec())</code></pre><h2>13) QAbstractTableModel (กำหนดเอง)</h2><pre><code>from PySide6.QtCore import QAbstractTableModel, Qt, QModelIndex
+
+class ProductModel(QAbstractTableModel):
+    def __init__(self, rows, parent=None):
+        super().__init__(parent)
+        self._rows = rows
+        self._cols = ["name","qty","price"]
+    def rowCount(self, parent=QModelIndex()): return len(self._rows)
+    def columnCount(self, parent=QModelIndex()): return len(self._cols)
+    def data(self, index, role=Qt.DisplayRole):
+        if not index.isValid() or role not in (Qt.DisplayRole, Qt.EditRole): return None
+        key = self._cols[index.column()]
+        return self._rows[index.row()].get(key)
+    def headerData(self, section, orientation, role=Qt.DisplayRole):
+        if role != Qt.DisplayRole: return None
+        return ["สินค้า","จำนวน","ราคา"][section] if orientation==Qt.Horizontal else str(section+1)</code></pre><h2>14) Sorting / Filtering ด้วย QSortFilterProxyModel</h2><pre><code>from PySide6.QtCore import QSortFilterProxyModel, Qt
+proxy = QSortFilterProxyModel()
+proxy.setSourceModel(model)  # ใช้กับ model จากข้อก่อน
+proxy.setFilterKeyColumn(0)  # คอลัมน์ชื่อสินค้า
+proxy.setFilterCaseSensitivity(Qt.CaseInsensitive)
+view.setModel(proxy)
+proxy.setFilterFixedString("นม")</code></pre><h2>15) Delegate สำหรับ editor เฉพาะคอลัมน์</h2><pre><code>from PySide6.QtWidgets import QStyledItemDelegate, QSpinBox
+class IntDelegate(QStyledItemDelegate):
+    def createEditor(self, parent, option, index):
+        w = QSpinBox(parent); w.setRange(0,9999); return w
+    def setEditorData(self, editor, index):
+        editor.setValue(int(index.data() or 0))
+    def setModelData(self, editor, model, index):
+        model.setData(index, editor.value())
+view.setItemDelegateForColumn(1, IntDelegate(view))</code></pre><h2>16) Graphics View: ฉาก 2D</h2><pre><code>from PySide6.QtWidgets import QApplication, QGraphicsScene, QGraphicsView, QGraphicsEllipseItem
+from PySide6.QtGui import QBrush
+from PySide6.QtCore import Qt
+import sys
+app = QApplication(sys.argv)
+scene = QGraphicsScene(0,0,800,600)
+ball = QGraphicsEllipseItem(0,0,80,80)
+ball.setBrush(QBrush(Qt.gray))
+scene.addItem(ball)
+view = QGraphicsView(scene)
+view.setDragMode(QGraphicsView.ScrollHandDrag)
+view.show()
+sys.exit(app.exec())</code></pre><h2>17) QML / Qt Quick + Python backend</h2><pre><code># main_qml.py
+import sys
+from PySide6.QtCore import QObject, Signal, Property, Slot
+from PySide6.QtQml import QQmlApplicationEngine
+from PySide6.QtGui import QGuiApplication
+
+class Backend(QObject):
+    changed = Signal()
+    def __init__(self): super().__init__(); self._name = "World"
+    @Property(str, notify=changed)
+    def name(self): return self._name
+    @name.setter
+    def name(self, v): self._name = v; self.changed.emit()
+    @Slot()
+    def hello(self): print(f"Hello, {self._name}!")
+
+app = QGuiApplication(sys.argv)
+engine = QQmlApplicationEngine()
+backend = Backend()
+engine.rootContext().setContextProperty("backend", backend)
+engine.load("main.qml")
+if not engine.rootObjects(): sys.exit(1)
+sys.exit(app.exec())</code></pre><pre><code>// main.qml
+import QtQuick
+import QtQuick.Controls
+ApplicationWindow {
+    visible: true; width: 400; height: 240; title: "QML Starter"
+    Column {
+        anchors.centerIn: parent; spacing: 12
+        TextField { id: tf; placeholderText: "กรอกชื่อ"; onTextChanged: backend.name = text }
+        Button { text: "Say Hi"; onClicked: backend.hello() }
+        Label { text: `Hi, ${backend.name}` }
+    }
+}</code></pre><h2>18) Packaging (PyInstaller) + ทรัพยากร/ไอคอน</h2><pre><code>pyinstaller -F -w app/main.py -i assets/app.ico --add-data "assets;assets"   # Windows
+# macOS/Linux:
+# pyinstaller -F -w app/main.py --icon=assets/app.icns --add-data "assets:assets" </code></pre><pre><code>import sys, os
+def resource_path(rel):
+    base = getattr(sys, '_MEIPASS', os.path.abspath("."))
+    return os.path.join(base, rel)</code></pre><h2>19) ดีบัก/ทิป</h2><p>• เก็บอ็อบเจ็กต์ไว้ใน self เพื่อไม่ให้โดนเก็บกวาด • ใช้ QTimer.singleShot แทน time.sleep ใน UI thread • ใช้ logging ตรวจสอบ error</p><h2>20) i18n คร่าว ๆ ด้วย Qt Linguist</h2><p>สแกนสตริง → แปล → สร้าง .qm → โหลดด้วย QTranslator ตอนเริ่มโปรแกรม</p></body></html>
